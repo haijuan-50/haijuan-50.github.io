@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>用英语讲好中国 · 听读学习</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========== 目录视图 ========== -->
+  <div class="catalog-shell" id="catalogView">
+    <header class="catalog-hero">
+      <div class="hero-inner">
+        <div class="hero-mark">EN</div>
+        <div class="hero-copy">
+          <h1>用英语讲好中国 · 100 范文听读</h1>
+          <p>选择主题 → 上传音频 → 盲听 · 跟读 · 词汇语法 · 理解 · 仿写，五步学会每一篇</p>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b id="statReady">0</b><small>可学习主题</small></div>
+        <div class="hstat"><b id="statAudio">0</b><small>已上传音频</small></div>
+        <div class="hstat"><b id="statTotal">108</b><small>主题总数</small></div>
+      </div>
+    </header>
+    <div class="catalog-main">
+      <div class="catalog-toolbar">
+        <div class="ct-left">
+          <button class="btn btn-ghost btn-sm" id="btnToggleAll" type="button">▾ 隐藏二级目录</button>
+          <button class="btn btn-ghost btn-sm" id="btnShowAll" type="button">展开全部</button>
+        </div>
+        <div class="ct-right">
+          <input class="search-input" id="catalogSearch" type="search" placeholder="搜索主题（中 / 英 / 页码）…" />
+        </div>
+      </div>
+      <div id="catalogList" class="catalog-list"></div>
+      <p class="catalog-foot">目录来源：《用英语讲好中国100范文音频》· 点击任意主题即可上传音频并进入学习</p>
+    </div>
+  </div>
+
+  <!-- ========== 主题学习视图 ========== -->
+  <div class="app" id="learnView" hidden>
+    <div class="topic-banner" id="topicBanner"></div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">LL</div>
+        <div class="brand-text">
+          <h1 id="lessonTitle">加载中…</h1>
+          <p id="lessonMeta"></p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="star-pill" title="学习积分">
+          <span class="star-icon">★</span><span id="starCount">0</span>
+        </div>
+        <button class="btn btn-ghost" id="btnEditor" type="button">⚙ 课程编辑</button>
+      </div>
+    </header>
+
+    <nav class="steps" id="stepsNav" aria-label="学习步骤"></nav>
+
+    <main class="stage" id="stage"></main>
+
+    <footer class="bottombar">
+      <button class="btn btn-ghost" id="btnPrev" type="button">← 上一步</button>
+      <div class="bottom-hint" id="bottomHint"></div>
+      <button class="btn btn-primary" id="btnNext" type="button">下一步 →</button>
+    </footer>
+  </div>
+
+  <!-- 课程编辑抽屉 -->
+  <div class="overlay" id="editorOverlay" hidden>
+    <div class="drawer" role="dialog" aria-modal="true" aria-label="课程编辑">
+      <div class="drawer-head">
+        <h2>课程编辑工作台</h2>
+        <button class="icon-btn" id="btnCloseEditor" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="ed-section">
+          <h3>1. 课程信息</h3>
+          <label class="field">
+            <span>课程标题</span>
+            <input id="edTitle" type="text" placeholder="例如：Shared Bikes: Green Trip" />
+          </label>
+          <label class="field">
+            <span>难度标签</span>
+            <input id="edLevel" type="text" placeholder="例如：CEFR A2–B1" />
+          </label>
+        </div>
+
+        <div class="ed-section">
+          <h3>2. 音频文件</h3>
+          <div class="upload-zone" id="audioDropzone">
+            <input id="edAudioFile" type="file" accept="audio/*" hidden />
+            <div class="upload-icon">🎧</div>
+            <p id="audioStatus">点击或拖拽上传音频（mp3 / wav / m4a / ogg）</p>
+            <button class="btn btn-soft" id="btnPickAudio" type="button">选择音频</button>
+          </div>
+          <p class="ed-tip">音频绑定到当前主题并持久保存。未上传音频时使用浏览器语音合成（TTS）朗读范文。</p>
+          <div class="audio-controls" id="edAudioPreview" hidden>
+            <audio id="edAudioEl" controls></audio>
+          </div>
+        </div>
+
+        <div class="ed-section">
+          <h3>3. 范文文本</h3>
+          <label class="field">
+            <span>粘贴或编辑文章（按行分句，可用 | 分隔中文译文）</span>
+            <textarea id="edText" rows="9" placeholder="在此粘贴文章全文…"></textarea>
+          </label>
+          <div class="ed-row">
+            <button class="btn btn-soft" id="btnApplyText" type="button">应用分句</button>
+            <button class="btn btn-soft" id="btnLoadDemo" type="button">载入示范课内容</button>
+          </div>
+        </div>
+
+        <div class="ed-section">
+          <h3>4. 逐句时间戳校准 <span class="badge">可选</span></h3>
+          <p class="ed-tip">不校准时按句长自动估算。上传真实音频后，可用下方工具逐句精确标记。</p>
+          <div class="calib-bar">
+            <button class="btn btn-soft" id="btnCalibPlay" type="button">▶ 播放 / 暂停</button>
+            <span class="calib-time" id="calibTime">00:00.0</span>
+            <button class="btn btn-soft" id="btnCalibMarkStart" type="button">设为当前句起点</button>
+            <button class="btn btn-soft" id="btnCalibMarkEnd" type="button">设为当前句终点</button>
+          </div>
+          <div class="calib-list" id="calibList"></div>
+        </div>
+
+        <div class="ed-section">
+          <h3>5. 练习题库（高级 · JSON）</h3>
+          <p class="ed-tip">可编辑盲听题、词汇卡、语法卡、理解检测与仿写任务。修改后点击「应用题库」。</p>
+          <textarea id="edJson" class="code-area" rows="12" spellcheck="false"></textarea>
+          <div class="ed-row">
+            <button class="btn btn-soft" id="btnApplyJson" type="button">应用题库</button>
+            <button class="btn btn-soft" id="btnExport" type="button">导出课程 JSON</button>
+            <label class="btn btn-soft file-btn">导入课程 JSON
+              <input id="edImportFile" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+          <p class="ed-msg" id="edMsg"></p>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button class="btn btn-primary" id="btnSaveClose" type="button">保存并关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="catalog-data.js"></script>
+  <script src="lessons-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
